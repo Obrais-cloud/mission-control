@@ -364,7 +364,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'add') {
-      const { schedule, command, model, description, staggerSeconds } = body
+      const { schedule, command, model, description, staggerSeconds, delivery } = body
       const name = jobName || body.name
       if (!schedule || !command || !name) {
         return NextResponse.json(
@@ -397,9 +397,18 @@ export async function POST(request: NextRequest) {
           message: command,
           ...(typeof model === 'string' && model.trim() ? { model: model.trim() } : {}),
         },
-        delivery: {
-          mode: 'none',
-        },
+        delivery:
+          delivery && typeof delivery === 'object' && typeof delivery.mode === 'string'
+            ? {
+                mode: delivery.mode,
+                ...(typeof delivery.channel === 'string' && delivery.channel
+                  ? { channel: delivery.channel }
+                  : {}),
+                ...(typeof delivery.to === 'string' && delivery.to ? { to: delivery.to } : {}),
+              }
+            : {
+                mode: 'none',
+              },
         state: {},
       }
 
